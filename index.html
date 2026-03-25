@@ -276,6 +276,7 @@
     .fade-in { opacity: 0; transform: translateY(30px); transition: all 0.6s ease; }
     .fade-in.visible { opacity: 1; transform: translateY(0); }
     @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    @keyframes mascotFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
     .phone-light.green { animation: pulse 2s infinite; }
   </style>
 </head>
@@ -284,12 +285,13 @@
 <!-- Navbar -->
 <nav class="navbar" id="navbar">
   <div class="nav-inner">
-    <a href="#" class="nav-logo">건강신호등</a>
+    <a href="#" class="nav-logo"><img src="mascot-transparent.png" alt="건강신호등 캐릭터" style="width:40px;height:40px;">건강신호등</a>
     <ul class="nav-links">
       <li><a href="#features">기능</a></li>
       <li><a href="#how">사용 방법</a></li>
       <li><a href="#traffic">건강 기준</a></li>
       <li><a href="#plans">요금제</a></li>
+      <li><a href="#roadmap">로드맵</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
     <div class="nav-cta">
@@ -364,9 +366,9 @@
         <p>음식 이름을 말하면 AI가 자동으로 영양성분을 분석합니다. 손을 쓸 수 없는 상황에서도 편리하게 건강을 체크하세요.</p>
       </div>
       <div class="feature-card fade-in">
-        <div class="feature-emoji">⚠️</div>
-        <h3>알레르기 알림</h3>
-        <p>19종 알레르기 유발 원료를 사전 등록하면, 해당 성분이 포함된 식품을 스캔할 때 즉시 경고 알림을 받을 수 있습니다.</p>
+        <div class="feature-emoji">🎯</div>
+        <h3>맞춤 건강 모드</h3>
+        <p>기본, 혈당 관리, 다이어트, 피트니스 등 건강 목표에 맞는 모드를 선택하면, 각 모드에 최적화된 영양소 가중치로 건강 점수를 계산하여 나에게 맞는 결과를 알려줍니다.</p>
       </div>
       <div class="feature-card fade-in">
         <div class="feature-emoji">📊</div>
@@ -452,7 +454,6 @@
           <li>스캔 기록 1개월 저장</li>
           <li>AI 렌즈 (500포인트/회)</li>
           <li>월간 보상 100포인트</li>
-          <li>알레르기 알림</li>
         </ul>
         <a href="#download" class="btn btn-outline" style="width:100%;justify-content:center;">무료로 시작</a>
       </div>
@@ -468,6 +469,31 @@
           <li>더 많은 기능 추가 예정</li>
         </ul>
         <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="alert('PRO 플랜은 준비 중입니다!')">출시 알림 받기</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Roadmap -->
+<section class="section roadmap-section" id="roadmap" style="background:#fff;">
+  <div class="container">
+    <h2 class="section-title">앞으로의 계획</h2>
+    <p class="section-subtitle">건강신호등이 그리는 더 큰 미래</p>
+    <div style="display:flex;gap:28px;flex-wrap:wrap;justify-content:center;">
+      <div class="feature-card fade-in" style="flex:1;min-width:280px;max-width:340px;text-align:center;border-left:4px solid #2D7A3A;">
+        <div class="feature-emoji">🧓</div>
+        <h3>고령화 사회 맞춤 서비스</h3>
+        <p>고령 사용자를 위한 큰 글씨 모드, 음성 안내 강화, 만성질환(당뇨·고혈압) 맞춤 영양 분석을 제공합니다. 어르신도 쉽고 편리하게 건강한 식품을 선택할 수 있도록 돕겠습니다.</p>
+      </div>
+      <div class="feature-card fade-in" style="flex:1;min-width:280px;max-width:340px;text-align:center;border-left:4px solid #1976D2;">
+        <div class="feature-emoji">🌏</div>
+        <h3>글로벌 다국어 지원</h3>
+        <p>현재 한국어·영어·일본어·중국어·베트남어 5개 언어를 지원하고 있으며, 추후 더 많은 언어를 추가할 예정입니다. 전 세계 누구나 건강신호등으로 식품 건강도를 확인할 수 있도록 글로벌 서비스를 확장해 나갑니다.</p>
+      </div>
+      <div class="feature-card fade-in" style="flex:1;min-width:280px;max-width:340px;text-align:center;border-left:4px solid #7B1FA2;">
+        <div class="feature-emoji">🧬</div>
+        <h3>정밀의료 연계</h3>
+        <p>개인 건강 데이터와 유전체 정보를 기반으로 맞춤형 영양 권장량을 제시합니다. 병원·헬스케어 플랫폼과 연동하여 질환 예방과 개인 맞춤 식단 관리까지 확장해 나갈 계획입니다.</p>
       </div>
     </div>
   </div>
@@ -492,10 +518,6 @@
         <div class="faq-answer">Google Gemini AI가 촬영된 음식 이미지를 분석하여 음식 종류를 인식하고, 해당 음식의 영양성분을 추정합니다. 바코드가 없는 일반 음식, 식당 메뉴 등을 분석할 때 유용합니다.</div>
       </div>
       <div class="faq-item">
-        <button class="faq-question" onclick="toggleFaq(this)">알레르기 알림은 어떤 항목을 지원하나요?<span class="faq-arrow">&#9660;</span></button>
-        <div class="faq-answer">난류, 우유, 메밀, 땅콩, 대두, 밀, 고등어, 게, 새우, 돼지고기, 복숭아, 토마토, 아황산류, 호두, 닭고기, 쇠고기, 오징어, 조개류, 잣 총 19종의 알레르기 유발 원료를 지원합니다.</div>
-      </div>
-      <div class="faq-item">
         <button class="faq-question" onclick="toggleFaq(this)">건강 모드는 어떤 종류가 있나요?<span class="faq-arrow">&#9660;</span></button>
         <div class="faq-answer">기본 모드, 혈당 관리 모드, 다이어트 모드, 운동/피트니스 모드 4가지를 제공합니다. 각 모드별로 영양소 가중치와 일일 기준치가 다르게 적용되어, 사용자의 건강 목표에 맞는 맞춤 분석을 제공합니다.</div>
       </div>
@@ -505,16 +527,20 @@
 
 <!-- CTA -->
 <section class="cta-section" id="download">
+  <img src="mascot-transparent.png" alt="건강신호등 캐릭터" style="width:120px;height:120px;margin:0 auto 24px;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.2));animation:mascotFloat 3s ease-in-out infinite;">
   <h2>지금 바로 시작하세요</h2>
   <p>건강한 식생활의 첫 걸음, 건강신호등과 함께</p>
-  <a href="mailto:health-traffic@gmail.com" class="btn">앱 다운로드 문의</a>
+  <a href="mailto:healthtraffic36@gmail.com" class="btn">앱 다운로드 문의</a>
 </section>
 
 <!-- Footer -->
 <footer class="footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <h3>건강신호등</h3>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+        <img src="mascot-transparent.png" alt="건강신호등 캐릭터" style="width:48px;height:48px;">
+        <h3 style="margin-bottom:0;">건강신호등</h3>
+      </div>
       <p>바코드 스캔과 AI 분석으로 식품 건강도를 신호등으로 알려주는 스마트 앱</p>
     </div>
     <div class="footer-links">
@@ -529,7 +555,7 @@
     <div class="footer-links">
       <h4>문의</h4>
       <ul>
-        <li><a href="mailto:health-traffic@gmail.com">health-traffic@gmail.com</a></li>
+        <li><a href="mailto:healthtraffic36@gmail.com">healthtraffic36@gmail.com</a></li>
       </ul>
     </div>
   </div>
