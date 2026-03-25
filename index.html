@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>건강신호등 - 스캔 한 번으로 건강을 확인하세요</title>
+  <meta name="description" content="바코드 스캔과 AI 분석으로 식품 건강도를 신호등으로 알려주는 스마트 앱, 건강신호등" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #F2F7F2; color: #1A2E1A; line-height: 1.7; overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    .section { padding: 100px 0; }
+    .section-title {
+      font-size: 36px; font-weight: 900; text-align: center;
+      margin-bottom: 16px; letter-spacing: -1px; color: #1A1D21;
+    }
+    .section-subtitle {
+      font-size: 18px; color: #6B7E6B; text-align: center;
+      margin-bottom: 60px; font-weight: 500;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 16px 36px; border-radius: 14px; font-size: 17px;
+      font-weight: 800; border: none; cursor: pointer; transition: all 0.3s;
+    }
+    .btn-primary { background: #2D7A3A; color: #fff; }
+    .btn-primary:hover { background: #236B2E; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(45,122,58,0.3); }
+    .btn-outline { background: transparent; color: #2D7A3A; border: 2px solid #2D7A3A; }
+    .btn-outline:hover { background: #2D7A3A; color: #fff; }
+
+    /* Navbar */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(16px);
+      border-bottom: 1px solid #DCE7DC; transition: box-shadow 0.3s;
+    }
+    .navbar.scrolled { box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 72px; max-width: 1100px; margin: 0 auto; padding: 0 24px;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 22px; color: #1A2E1A; }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a { font-weight: 600; font-size: 15px; color: #4B5563; transition: color 0.2s; }
+    .nav-links a:hover { color: #2D7A3A; }
+    .nav-cta .btn { padding: 10px 24px; font-size: 14px; border-radius: 10px; }
+    .mobile-toggle { display: none; background: none; border: none; font-size: 28px; cursor: pointer; }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center;
+      background: linear-gradient(160deg, #F2F7F2 0%, #E0F2E0 40%, #F2F7F2 100%);
+      padding-top: 72px; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(45,122,58,0.08) 0%, transparent 70%);
+      top: -100px; right: -200px; border-radius: 50%;
+    }
+    .hero-inner {
+      display: flex; align-items: center; gap: 60px;
+      max-width: 1100px; margin: 0 auto; padding: 0 24px; width: 100%;
+    }
+    .hero-text { flex: 1; }
+    .hero-badge {
+      display: inline-block; background: #E0F2E0; color: #1B5E2A;
+      padding: 8px 18px; border-radius: 30px; font-size: 14px;
+      font-weight: 700; margin-bottom: 24px;
+    }
+    .hero-text h1 {
+      font-size: 52px; font-weight: 900; line-height: 1.2;
+      letter-spacing: -2px; margin-bottom: 24px; color: #1A1D21;
+    }
+    .hero-text h1 .accent { color: #2D7A3A; }
+    .hero-text p { font-size: 19px; color: #6B7E6B; margin-bottom: 40px; max-width: 480px; }
+    .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+    .hero-visual { flex: 1; display: flex; justify-content: center; }
+    .hero-phone {
+      width: 300px; height: 600px; background: #fff; border-radius: 40px;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.12); border: 8px solid #1A1D21;
+      overflow: hidden; position: relative;
+    }
+    .hero-phone .phone-notch {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 140px; height: 30px; background: #1A1D21; border-radius: 0 0 20px 20px;
+    }
+    .phone-screen {
+      width: 100%; height: 100%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px;
+      background: #F2F7F2; padding: 50px 24px 24px;
+    }
+    .phone-traffic { display: flex; gap: 16px; margin-bottom: 10px; }
+    .phone-light {
+      width: 54px; height: 54px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .phone-light.green { background: #4CAF50; box-shadow: 0 0 20px rgba(76,175,80,0.5); }
+    .phone-light.yellow { background: #FFC107; box-shadow: 0 0 20px rgba(255,193,7,0.5); }
+    .phone-light.red { background: #F44336; box-shadow: 0 0 20px rgba(244,67,54,0.5); }
+    .phone-score { font-size: 48px; font-weight: 900; color: #4CAF50; }
+    .phone-label { font-size: 14px; color: #6B7E6B; font-weight: 600; }
+
+    /* Stats */
+    .stats-bar { background: #2D7A3A; padding: 60px 0; }
+    .stats-inner {
+      display: flex; justify-content: center; gap: 80px; flex-wrap: wrap;
+      max-width: 1100px; margin: 0 auto; padding: 0 24px;
+    }
+    .stat { text-align: center; }
+    .stat-number { font-size: 48px; font-weight: 900; color: #fff; }
+    .stat-label { font-size: 15px; color: rgba(255,255,255,0.8); font-weight: 600; margin-top: 4px; }
+
+    /* Features */
+    .features-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .feature-card {
+      background: #fff; border-radius: 24px; padding: 40px 32px;
+      border: 1px solid #DCE7DC; transition: all 0.3s;
+    }
+    .feature-card:hover { border-color: #2D7A3A; box-shadow: 0 12px 40px rgba(45,122,58,0.1); transform: translateY(-4px); }
+    .feature-emoji { font-size: 44px; margin-bottom: 20px; }
+    .feature-card h3 { font-size: 20px; font-weight: 800; margin-bottom: 10px; color: #1A1D21; }
+    .feature-card p { font-size: 15px; color: #6B7E6B; line-height: 1.7; }
+
+    /* How It Works */
+    .how-section { background: #fff; }
+    .steps { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; }
+    .step { flex: 1; min-width: 220px; max-width: 280px; text-align: center; position: relative; }
+    .step-number {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: #E0F2E0; color: #2D7A3A;
+      font-size: 28px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .step h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; color: #1A1D21; }
+    .step p { font-size: 14px; color: #6B7E6B; }
+    .step-arrow {
+      position: absolute; right: -30px; top: 32px;
+      font-size: 24px; color: #C8E6C9; font-weight: 900;
+    }
+
+    /* Traffic Light */
+    .traffic-section { background: #fff; }
+    .traffic-cards { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+    .traffic-card {
+      flex: 1; min-width: 280px; max-width: 340px; padding: 40px 32px;
+      border-radius: 24px; text-align: center; transition: transform 0.3s;
+    }
+    .traffic-card:hover { transform: translateY(-8px); }
+    .traffic-card.green-card { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); border: 2px solid #A5D6A7; }
+    .traffic-card.yellow-card { background: linear-gradient(135deg, #FFF8E1, #FFECB3); border: 2px solid #FFE082; }
+    .traffic-card.red-card { background: linear-gradient(135deg, #FFEBEE, #FFCDD2); border: 2px solid #EF9A9A; }
+    .traffic-icon { font-size: 56px; margin-bottom: 16px; }
+    .traffic-card h3 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+    .traffic-card .score-range { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+    .traffic-card p { font-size: 15px; line-height: 1.6; }
+    .green-card h3, .green-card .score-range { color: #2E7D32; }
+    .yellow-card h3, .yellow-card .score-range { color: #F57F17; }
+    .red-card h3, .red-card .score-range { color: #C62828; }
+
+    /* Plans */
+    .plan-cards { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; }
+    .plan-card {
+      flex: 1; min-width: 300px; max-width: 400px;
+      background: #fff; border-radius: 24px; padding: 48px 36px;
+      border: 2px solid #DCE7DC; text-align: center; transition: all 0.3s;
+    }
+    .plan-card.pro {
+      border-color: #2D7A3A; position: relative; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(45,122,58,0.15);
+    }
+    .plan-card.pro::before {
+      content: 'BEST'; position: absolute; top: 20px; right: -30px;
+      background: #2D7A3A; color: #fff; font-size: 12px; font-weight: 800;
+      padding: 4px 40px; transform: rotate(45deg);
+    }
+    .plan-name { font-size: 16px; font-weight: 700; color: #6B7E6B; margin-bottom: 8px; }
+    .plan-price { font-size: 42px; font-weight: 900; color: #1A1D21; margin-bottom: 24px; }
+    .plan-features { list-style: none; text-align: left; margin-bottom: 32px; }
+    .plan-features li {
+      padding: 12px 0; border-bottom: 1px solid #F0F2F5;
+      font-size: 15px; color: #4B5563; display: flex; align-items: center; gap: 10px;
+    }
+    .plan-features li::before { content: '\2713'; color: #2D7A3A; font-weight: 800; }
+
+    /* FAQ */
+    .faq-list { max-width: 700px; margin: 0 auto; }
+    .faq-item {
+      background: #fff; border-radius: 16px; margin-bottom: 12px;
+      border: 1px solid #DCE7DC; overflow: hidden;
+    }
+    .faq-question {
+      width: 100%; padding: 20px 24px; background: none; border: none;
+      font-size: 16px; font-weight: 700; color: #1A1D21; text-align: left;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      font-family: inherit;
+    }
+    .faq-question:hover { background: #FAFBFA; }
+    .faq-arrow { font-size: 20px; color: #6B7E6B; transition: transform 0.3s; }
+    .faq-item.open .faq-arrow { transform: rotate(180deg); }
+    .faq-answer {
+      max-height: 0; overflow: hidden; transition: max-height 0.3s ease;
+      padding: 0 24px; font-size: 15px; color: #6B7E6B; line-height: 1.7;
+    }
+    .faq-item.open .faq-answer { max-height: 300px; padding: 0 24px 20px; }
+
+    /* CTA */
+    .cta-section {
+      background: linear-gradient(135deg, #2D7A3A, #1B5E2A);
+      text-align: center; padding: 100px 24px;
+    }
+    .cta-section h2 { font-size: 40px; font-weight: 900; color: #fff; margin-bottom: 16px; }
+    .cta-section p { font-size: 18px; color: rgba(255,255,255,0.85); margin-bottom: 40px; }
+    .cta-section .btn {
+      background: #fff; color: #2D7A3A; font-size: 18px;
+      padding: 18px 48px; border-radius: 16px;
+    }
+    .cta-section .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+
+    /* Footer */
+    .footer { background: #1A2E1A; color: rgba(255,255,255,0.7); padding: 60px 0 40px; }
+    .footer-inner {
+      display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap;
+      max-width: 1100px; margin: 0 auto; padding: 0 24px;
+    }
+    .footer-brand { max-width: 300px; }
+    .footer-brand h3 { font-size: 22px; font-weight: 900; color: #fff; margin-bottom: 12px; }
+    .footer-brand p { font-size: 14px; line-height: 1.7; }
+    .footer-links h4 { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px; }
+    .footer-links ul { list-style: none; }
+    .footer-links li { margin-bottom: 10px; }
+    .footer-links a { font-size: 14px; transition: color 0.2s; }
+    .footer-links a:hover { color: #4CAF50; }
+    .footer-bottom {
+      text-align: center; padding-top: 40px; margin-top: 40px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      max-width: 1100px; margin-left: auto; margin-right: auto; padding-left: 24px; padding-right: 24px;
+    }
+    .footer-bottom p { font-size: 13px; }
+    .footer-disclaimer {
+      font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 12px; max-width: 600px;
+      margin-left: auto; margin-right: auto; line-height: 1.6;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-inner { flex-direction: column; text-align: center; padding-top: 40px; }
+      .hero-text p { margin-left: auto; margin-right: auto; }
+      .hero-buttons { justify-content: center; }
+      .hero-visual { margin-top: 40px; }
+      .hero-text h1 { font-size: 38px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .mobile-toggle { display: block; }
+      .stats-inner { gap: 40px; }
+      .plan-cards { flex-direction: column; align-items: center; }
+      .steps { flex-direction: column; align-items: center; }
+      .step-arrow { display: none; }
+      .footer-inner { flex-direction: column; }
+    }
+    @media (max-width: 480px) {
+      .hero-text h1 { font-size: 30px; }
+      .section-title { font-size: 28px; }
+      .hero-phone { width: 240px; height: 480px; }
+      .section { padding: 60px 0; }
+    }
+
+    /* Animation */
+    .fade-in { opacity: 0; transform: translateY(30px); transition: all 0.6s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    .phone-light.green { animation: pulse 2s infinite; }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">건강신호등</a>
+    <ul class="nav-links">
+      <li><a href="#features">기능</a></li>
+      <li><a href="#how">사용 방법</a></li>
+      <li><a href="#traffic">건강 기준</a></li>
+      <li><a href="#plans">요금제</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="#download" class="btn btn-primary">앱 다운로드</a>
+    </div>
+    <button class="mobile-toggle" onclick="toggleMenu()" aria-label="메뉴">&#9776;</button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <span class="hero-badge">AI 기반 식품 건강 분석</span>
+      <h1>스캔 한 번으로<br/><span class="accent">건강을 확인</span>하세요</h1>
+      <p>바코드를 스캔하거나 음식을 촬영하면, AI가 영양성분을 분석하고 초록/노랑/빨강 신호등으로 건강도를 알려드립니다.</p>
+      <div class="hero-buttons">
+        <a href="#download" class="btn btn-primary">무료로 시작하기</a>
+        <a href="#features" class="btn btn-outline">자세히 보기</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div style="font-size:14px;color:#6B7E6B;font-weight:700;">건강 점수</div>
+          <div class="phone-traffic">
+            <div class="phone-light green"></div>
+            <div class="phone-light yellow"></div>
+            <div class="phone-light red"></div>
+          </div>
+          <div class="phone-score">82</div>
+          <div class="phone-label">안전한 식품이에요!</div>
+          <div style="margin-top:20px;background:#E0F2E0;padding:10px 24px;border-radius:12px;">
+            <div style="font-size:12px;color:#2D7A3A;font-weight:700;">당류 8g | 나트륨 320mg</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat"><div class="stat-number">10,000+</div><div class="stat-label">분석된 식품</div></div>
+    <div class="stat"><div class="stat-number">4.8</div><div class="stat-label">사용자 평점</div></div>
+    <div class="stat"><div class="stat-number">19종</div><div class="stat-label">알레르기 항목 체크</div></div>
+    <div class="stat"><div class="stat-number">100%</div><div class="stat-label">무료 바코드 스캔</div></div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="section" id="features">
+  <div class="container">
+    <h2 class="section-title">핵심 기능</h2>
+    <p class="section-subtitle">건강한 식생활을 위한 스마트한 도구들</p>
+    <div class="features-grid">
+      <div class="feature-card fade-in">
+        <div class="feature-emoji">📷</div>
+        <h3>바코드 스캔</h3>
+        <p>식품 바코드를 스캔하면 자동으로 영양성분을 조회하고 건강도를 신호등으로 표시합니다. 빠르고 정확한 분석을 무료로 제공합니다.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-emoji">🤖</div>
+        <h3>AI 렌즈 분석</h3>
+        <p>바코드가 없는 음식도 걱정 마세요. 카메라로 촬영하면 Gemini AI가 음식을 인식하고 영양성분을 자동으로 추정해드립니다.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-emoji">🎙️</div>
+        <h3>음성 검색</h3>
+        <p>음식 이름을 말하면 AI가 자동으로 영양성분을 분석합니다. 손을 쓸 수 없는 상황에서도 편리하게 건강을 체크하세요.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-emoji">⚠️</div>
+        <h3>알레르기 알림</h3>
+        <p>19종 알레르기 유발 원료를 사전 등록하면, 해당 성분이 포함된 식품을 스캔할 때 즉시 경고 알림을 받을 수 있습니다.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-emoji">📊</div>
+        <h3>일일 섭취량 추적</h3>
+        <p>하루 동안 섭취한 칼로리, 단백질, 탄수화물을 자동으로 누적 계산하고 권장량 대비 현황을 한눈에 보여줍니다.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-emoji">🏆</div>
+        <h3>포인트 & 출석 시스템</h3>
+        <p>매일 출석 체크로 포인트를 적립하고, 건강한 식품을 꾸준히 섭취하면 월간 보상 포인트를 받을 수 있습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="section how-section" id="how">
+  <div class="container">
+    <h2 class="section-title">사용 방법</h2>
+    <p class="section-subtitle">3단계로 간편하게 건강을 확인하세요</p>
+    <div class="steps">
+      <div class="step fade-in">
+        <div class="step-number">1</div>
+        <h3>스캔하기</h3>
+        <p>바코드를 스캔하거나<br/>음식 사진을 촬영하세요</p>
+        <span class="step-arrow">&#10132;</span>
+      </div>
+      <div class="step fade-in">
+        <div class="step-number">2</div>
+        <h3>AI 분석</h3>
+        <p>영양성분을 자동으로<br/>분석하고 점수를 계산합니다</p>
+        <span class="step-arrow">&#10132;</span>
+      </div>
+      <div class="step fade-in">
+        <div class="step-number">3</div>
+        <h3>결과 확인</h3>
+        <p>신호등 색상으로<br/>건강도를 바로 확인하세요</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Traffic Light -->
+<section class="section traffic-section" id="traffic">
+  <div class="container">
+    <h2 class="section-title">건강 점수 기준</h2>
+    <p class="section-subtitle">당류, 나트륨, 포화지방, 칼로리를 기반으로 계산합니다</p>
+    <div class="traffic-cards">
+      <div class="traffic-card green-card fade-in">
+        <div class="traffic-icon">🟢</div>
+        <h3>안전</h3>
+        <div class="score-range">51점 ~ 100점</div>
+        <p>영양 균형이 좋은 식품입니다. 안심하고 섭취하세요. 건강한 식단의 기본이 됩니다.</p>
+      </div>
+      <div class="traffic-card yellow-card fade-in">
+        <div class="traffic-icon">🟡</div>
+        <h3>주의</h3>
+        <div class="score-range">21점 ~ 50점</div>
+        <p>일부 영양소가 기준치를 초과합니다. 적당량만 섭취하고, 다른 식품과 균형을 맞추세요.</p>
+      </div>
+      <div class="traffic-card red-card fade-in">
+        <div class="traffic-icon">🔴</div>
+        <h3>위험</h3>
+        <div class="score-range">0점 ~ 20점</div>
+        <p>당류, 나트륨 등이 높은 식품입니다. 가급적 섭취를 줄이고 건강한 대안을 찾아보세요.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Plans -->
+<section class="section" id="plans">
+  <div class="container">
+    <h2 class="section-title">요금제</h2>
+    <p class="section-subtitle">무료로 시작하고, PRO로 더 많은 혜택을 누리세요</p>
+    <div class="plan-cards">
+      <div class="plan-card fade-in">
+        <div class="plan-name">FREE</div>
+        <div class="plan-price">무료</div>
+        <ul class="plan-features">
+          <li>바코드 스캔 무제한</li>
+          <li>건강 점수 & 신호등 분석</li>
+          <li>스캔 기록 1개월 저장</li>
+          <li>AI 렌즈 (500포인트/회)</li>
+          <li>월간 보상 100포인트</li>
+          <li>알레르기 알림</li>
+        </ul>
+        <a href="#download" class="btn btn-outline" style="width:100%;justify-content:center;">무료로 시작</a>
+      </div>
+      <div class="plan-card pro fade-in">
+        <div class="plan-name">PRO</div>
+        <div class="plan-price">준비 중</div>
+        <ul class="plan-features">
+          <li>FREE의 모든 기능 포함</li>
+          <li>AI 렌즈 (200포인트/회)</li>
+          <li>월간 보상 200포인트</li>
+          <li>광고 없는 깔끔한 사용</li>
+          <li>우선 고객 지원</li>
+          <li>더 많은 기능 추가 예정</li>
+        </ul>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="alert('PRO 플랜은 준비 중입니다!')">출시 알림 받기</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <div class="container">
+    <h2 class="section-title">자주 묻는 질문</h2>
+    <p class="section-subtitle">궁금한 점이 있으시다면 확인해보세요</p>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">건강신호등은 무료인가요?<span class="faq-arrow">&#9660;</span></button>
+        <div class="faq-answer">네! 바코드 스캔과 건강 점수 분석은 완전 무료입니다. AI 렌즈 기능은 포인트를 사용하며, 출석 체크와 건강 습관으로 포인트를 적립할 수 있습니다.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">어떤 영양소를 기준으로 분석하나요?<span class="faq-arrow">&#9660;</span></button>
+        <div class="faq-answer">WHO 권장 기준에 따라 당류, 나트륨, 포화지방, 칼로리 4가지 핵심 영양소를 분석합니다. 각 영양소별 가중치를 적용하여 종합 건강 점수를 산출합니다.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">AI 렌즈는 어떻게 작동하나요?<span class="faq-arrow">&#9660;</span></button>
+        <div class="faq-answer">Google Gemini AI가 촬영된 음식 이미지를 분석하여 음식 종류를 인식하고, 해당 음식의 영양성분을 추정합니다. 바코드가 없는 일반 음식, 식당 메뉴 등을 분석할 때 유용합니다.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">알레르기 알림은 어떤 항목을 지원하나요?<span class="faq-arrow">&#9660;</span></button>
+        <div class="faq-answer">난류, 우유, 메밀, 땅콩, 대두, 밀, 고등어, 게, 새우, 돼지고기, 복숭아, 토마토, 아황산류, 호두, 닭고기, 쇠고기, 오징어, 조개류, 잣 총 19종의 알레르기 유발 원료를 지원합니다.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">건강 모드는 어떤 종류가 있나요?<span class="faq-arrow">&#9660;</span></button>
+        <div class="faq-answer">기본 모드, 혈당 관리 모드, 다이어트 모드, 운동/피트니스 모드 4가지를 제공합니다. 각 모드별로 영양소 가중치와 일일 기준치가 다르게 적용되어, 사용자의 건강 목표에 맞는 맞춤 분석을 제공합니다.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="download">
+  <h2>지금 바로 시작하세요</h2>
+  <p>건강한 식생활의 첫 걸음, 건강신호등과 함께</p>
+  <a href="mailto:health-traffic@gmail.com" class="btn">앱 다운로드 문의</a>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <h3>건강신호등</h3>
+      <p>바코드 스캔과 AI 분석으로 식품 건강도를 신호등으로 알려주는 스마트 앱</p>
+    </div>
+    <div class="footer-links">
+      <h4>서비스</h4>
+      <ul>
+        <li><a href="#features">핵심 기능</a></li>
+        <li><a href="#traffic">건강 기준</a></li>
+        <li><a href="#plans">요금제</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>문의</h4>
+      <ul>
+        <li><a href="mailto:health-traffic@gmail.com">health-traffic@gmail.com</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2025 건강신호등. All rights reserved.</p>
+    <p class="footer-disclaimer">본 앱은 참고용 건강 정보를 제공하며, 의학적 진단이나 처방을 대체하지 않습니다. 정확한 건강 상담은 전문 의료인과 상의하세요.</p>
+  </div>
+</footer>
+
+<script>
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
+  });
+  function toggleFaq(btn) {
+    const item = btn.parentElement;
+    document.querySelectorAll('.faq-item').forEach(el => { if (el !== item) el.classList.remove('open'); });
+    item.classList.toggle('open');
+  }
+  function toggleMenu() {
+    const links = document.querySelector('.nav-links');
+    if (links.style.display === 'flex') { links.style.display = 'none'; }
+    else {
+      links.style.display = 'flex'; links.style.flexDirection = 'column';
+      links.style.position = 'absolute'; links.style.top = '72px';
+      links.style.left = '0'; links.style.right = '0';
+      links.style.background = '#fff'; links.style.padding = '20px';
+      links.style.borderBottom = '1px solid #DCE7DC';
+      links.style.boxShadow = '0 4px 12px rgba(0,0,0,0.08)';
+    }
+  }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
